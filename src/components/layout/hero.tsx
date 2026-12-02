@@ -1,8 +1,15 @@
 import { ADEYINKA_CAL_URL } from "@/static";
+import { isChristmasSeason } from "@/lib/season";
 import Image from "next/image";
-import profile from "../../../public/images/profile-4.webp";
+import profileChristmas from "../../../public/images/profile-4-christmas.webp";
+import profileNormal from "../../../public/images/profile-4.webp";
 
 const Hero = () => {
+  // December gets the Santa-hat photo, alongside the snowfall. Chosen on the
+  // server so only one photo is downloaded; the page regenerates often enough
+  // (see `revalidate` in app/page.tsx) to switch over at the month boundary.
+  const isDecember = isChristmasSeason();
+
   return (
     <div className="wrap">
       <section className="b-hero" id="hero">
@@ -30,8 +37,12 @@ const Hero = () => {
         </div>
         <div className="b-photo">
           <Image
-            src={profile}
-            alt="Portrait of Adeyinka Akinsanya"
+            src={isDecember ? profileChristmas : profileNormal}
+            alt={
+              isDecember
+                ? "Portrait of Adeyinka Akinsanya in a Santa hat"
+                : "Portrait of Adeyinka Akinsanya"
+            }
             sizes="(max-width: 760px) 290px, 360px"
             placeholder="blur"
             priority

@@ -1,10 +1,10 @@
 "use client";
 
+import { isChristmasSeason } from "@/lib/season";
 import ReactSnowfall from "react-snowfall";
 
 const Snowfall = () => {
-  const isDecember = new Date().getMonth() === 11;
-  if (!isDecember) return null;
+  if (!isChristmasSeason()) return null;
   return (
     <ReactSnowfall
       color="white"

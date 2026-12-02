@@ -97,6 +97,34 @@ body {
   outline: none;
 }
 
+/* December cursor (components/misc/snowflake-cursor.tsx). Same colour and
+   blend as Blobity's blob so it inverts what it passes over. */
+.b-snowcursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  color: #e4e4e4;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  will-change: transform;
+}
+.b-snowcursor[data-visible] {
+  opacity: 1;
+}
+html[data-blob-active] .b-snowcursor {
+  opacity: 0;
+}
+.b-snowcursor svg {
+  display: block;
+  animation: b-spin 8s linear infinite;
+}
+
 [data-blob-on] {
   border-color: transparent !important;
   box-shadow: none !important;

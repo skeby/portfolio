@@ -1,11 +1,14 @@
 "use client";
 
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import useBlobity from "blobity/lib/react/useBlobity";
+import SnowflakeCursor from "@/components/misc/snowflake-cursor";
+import { isChristmasSeason } from "@/lib/season";
 import { blobityConfig } from "@/static";
 
 const Providers = ({ children }: { children: ReactNode }) => {
   const blobity = useBlobity(blobityConfig);
+  const [snowCursor, setSnowCursor] = useState(false);
 
   useEffect(() => {
     if (blobity.current) {
@@ -19,6 +22,17 @@ const Providers = ({ children }: { children: ReactNode }) => {
       ) as HTMLCanvasElement | null;
       if (canvas) {
         canvas.style.overflow = "clip";
+      }
+
+      // December: a snowflake replaces the idle circle. Size 0 hides the
+      // circle; kinetic morphing off stops it smearing into view when the
+      // mouse moves fast. Hovering an element still morphs the blob as usual.
+      const finePointer = window.matchMedia(
+        "(hover: hover) and (pointer: fine)",
+      ).matches;
+      if (isChristmasSeason() && finePointer) {
+        blobity.current.updateOptions({ size: 0, kineticMorphing: false });
+        setSnowCursor(true);
       }
     }
   }, [blobity]);
@@ -36,9 +50,11 @@ const Providers = ({ children }: { children: ReactNode }) => {
     if (!selector) return;
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     let current: HTMLElement | null = null;
+    const root = document.documentElement;
     const release = () => {
       current?.removeAttribute("data-blob-on");
       current = null;
+      root.removeAttribute("data-blob-active");
     };
     const onOut = (event: MouseEvent) => {
       const next = event.relatedTarget as Node | null;
@@ -52,6 +68,8 @@ const Providers = ({ children }: { children: ReactNode }) => {
         release();
         current = el;
         el.setAttribute("data-blob-on", "");
+        // Lets the December snowflake cursor step aside while the blob wraps.
+        root.setAttribute("data-blob-active", "");
       }
       const box = el.getBoundingClientRect();
       const offsetX = Number(
@@ -89,7 +107,12 @@ const Providers = ({ children }: { children: ReactNode }) => {
       left: 0,
     });
   }, []);
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      {snowCursor && <SnowflakeCursor />}
+    </>
+  );
 };
 
 export default Providers;
